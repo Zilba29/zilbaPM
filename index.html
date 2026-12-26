@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masse</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Masse">
+<meta name="theme-color" content="#3d6bff">
+
+<meta name="claude:search" content="Application de nutrition sportive façon jeu vidéo, programme de prise de masse sur 6 mois avec feuille de route et paliers, sans lait ni shake, pour une prise de masse : on valide ses repas du jour pour gagner de l'XP, monter de niveau, garder une série de jours et débloquer des trophées. Plan de repas illustré sur 7 jours, recettes rapides, liste de courses avec dessins des produits, comparatif de produits protéinés (barres, thon, sardines…), pesée hebdomadaire en boss et guide nutrition (besoins, timing, hydratation, compléments). Look arcade sombre avec avatar qui grossit, barres d'XP bleues et accents corail.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#161a30;--pan:#21264a;--pan2:#2c3263;--ink:#f3f5ff;--mut:#aab1d8;--blue:#3d6bff;--red:#ff5a4e;--gym:#5b85ff;--pad:#ff6b5e;--rep:#8d95c6;--line:#343a70;--card:#21264a;--blue2:#1c2042}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Bungee,Rubik,sans-serif;font-weight:400;line-height:1.05;margin:0 0 .5em;letter-spacing:.01em}
+h1{font-size:clamp(28px,5vw,44px)}
+h2{font-size:clamp(24px,3.4vw,34px)}
+h3{font:800 19px/1.2 Rubik,sans-serif;margin:1.2em 0 .5em}
+p{max-width:70ch;margin:.4em 0 .9em}
+a{color:#8fb0ff}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+header.band{background:var(--blue);padding-bottom:22px}
+.hud{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:20px;align-items:center}
+.avatar svg{width:100%;height:auto;display:block}
+.lvl{font:400 15px Bungee,sans-serif;opacity:.9}
+.hud h1{margin:.1em 0 .35em}
+.xp{height:22px;background:rgba(0,0,0,.25);border-radius:11px;overflow:hidden;position:relative}
+.xp i{display:block;height:100%;background:#fff;border-radius:11px}
+.xp span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;text-shadow:0 0 3px #1b2150,0 0 6px #1b2150}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}
+.stat{background:rgba(0,0,0,.2);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center}
+.stat svg{width:34px;height:34px;flex:none}
+.stat b{display:block;font:400 22px/1 Bungee,sans-serif}
+.stat span{font-size:13px;opacity:.9}
+.quest{margin-top:14px}
+.quest .row{display:flex;justify-content:space-between;font-weight:600;font-size:14px;margin-bottom:4px}
+.quest .xp i{background:var(--red)}
+nav.scroll{position:sticky;top:0;z-index:5;display:flex;gap:6px;background:var(--bg);border-bottom:2px solid var(--line);padding:8px max(4vw,16px)}
+nav.scroll a{flex:none;padding:10px 14px;border-radius:10px;text-decoration:none;color:var(--ink);font-weight:800;font-size:15px;white-space:nowrap}
+nav.scroll a.on{background:var(--red);color:#fff}
+.scroll{overflow-x:auto}
+section{display:none}section.on{display:block}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.daynav{display:flex;gap:8px;align-items:center}
+.daynav b{font-size:18px}
+.ring{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;align-items:center;background:var(--pan);border-radius:16px;padding:16px;margin:12px 0 18px}
+.ring svg{width:120px;height:120px}
+.ring text{fill:var(--ink);font:400 20px Bungee,sans-serif}
+.ring small{display:block;color:var(--mut);font-size:14px}
+.meals{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.meal{background:var(--pan);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;border:2px solid transparent;position:relative}
+.meal.done{border-color:var(--blue)}
+.meal .art{background:var(--pan2);height:130px;display:flex;align-items:center;justify-content:center}
+.meal .art svg{height:118px;width:auto}
+.meal .bd{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.meal .t{font-size:13px;color:var(--mut);font-weight:600}
+.meal h4{margin:0;font-size:17px}
+.meal .it{font-size:14px;color:var(--mut)}
+.meal .mc{display:flex;gap:12px;font-weight:800;font-size:14px;margin:4px 0 8px}
+.meal button{margin-top:auto}
+.meal.done .art::after{content:"✓";position:absolute;top:10px;right:12px;width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;font:800 20px/34px Rubik;text-align:center}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:2px 8px;border-radius:20px;background:var(--c,var(--pan2));color:#fff}
+button,.btn{font:800 16px Rubik,sans-serif;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--pan2);color:var(--ink);cursor:pointer}
+button.go{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 4px 0 #b8372e}
+button.go:active{transform:translateY(3px);box-shadow:0 1px 0 #b8372e}
+button.ok{background:var(--blue);border-color:var(--blue);color:#fff}
+button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.side{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:18px}
+.box{background:var(--pan);border-radius:16px;padding:16px}
+.box h3{margin-top:0}
+.glasses{display:flex;flex-wrap:wrap;gap:6px}
+.glasses button{padding:4px;min-width:44px;background:transparent;border-color:var(--line)}
+.glasses svg{width:30px;height:38px;display:block}
+.bonus{display:flex;flex-direction:column;gap:8px}
+.bonus button{text-align:left;display:flex;justify-content:space-between;gap:10px}
+.bonus button em{font-style:normal;color:var(--mut)}
+.bonus button.on em{color:#fff}
+.pop{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font:400 34px Bungee,sans-serif;color:#fff;background:var(--red);padding:10px 22px;border-radius:16px;pointer-events:none;z-index:20;opacity:0}
+@media(prefers-reduced-motion:no-preference){.pop.show{animation:pop 1s ease-out}@keyframes pop{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%)}}.xp i{transition:width .4s}}
+@media(prefers-reduced-motion:reduce){.pop.show{opacity:1}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--c)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--mut)}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.tot td{font-weight:800;border-top:2px solid var(--ink)}
+td.th svg{width:64px;height:48px;display:block}
+.warn{border-left:4px solid var(--red);background:var(--pan);padding:12px 16px;border-radius:0 12px 12px 0;margin:14px 0}
+.note{font-size:14px;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.card{background:var(--pan);border-radius:16px;padding:16px 18px}
+.big{font:400 clamp(28px,4vw,40px)/1 Bungee,sans-serif;color:#8fb0ff}
+.big.r{color:var(--red)}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:10px}
+input,select{display:block;width:100%;font:16px Rubik,sans-serif;min-height:44px;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin-top:4px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 14px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.bar div{height:20px;background:var(--bg);border-radius:10px;overflow:hidden}
+.bar div i{display:block;height:100%;background:var(--c,var(--blue));border-radius:10px}
+.bar b{text-align:right}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin:12px 0}
+.step{border-top:4px solid var(--c,var(--blue));background:var(--pan);padding:12px 14px;border-radius:0 0 12px 12px}
+.step b{display:block;font-size:17px}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.chk{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-weight:400;margin:0;cursor:pointer}
+.chk svg{width:52px;height:52px}
+.chk input{position:absolute;opacity:0;width:1px;height:1px}
+.chk.done{opacity:.45}.chk.done b{text-decoration:line-through}
+.chk:focus-within{outline:3px solid #fff;outline-offset:2px;border-radius:8px}
+.chk em{font-style:normal;font-weight:800;white-space:nowrap}
+.loot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--pan);border-radius:16px;padding:14px 16px;margin-bottom:16px}
+.loot .xp{flex:1 1 200px;background:var(--bg)}.loot .xp i{background:var(--red)}
+.recipes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.recipe{background:var(--pan);border-radius:16px;overflow:hidden}
+.recipe .art{background:var(--pan2);height:150px;display:flex;align-items:center;justify-content:center}
+.recipe .art svg{height:136px;width:auto}
+.recipe .bd{padding:14px 16px}
+.recipe ol{padding-left:20px;margin:6px 0}
+.mac{display:flex;gap:12px;flex-wrap:wrap;font-weight:800;margin:6px 0 10px}
+.mac span{color:var(--mut);font-weight:400}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px}
+.badge{background:var(--pan);border-radius:16px;padding:14px;text-align:center}
+.badge svg{width:72px;height:72px}
+.badge b{display:block;margin-top:6px}
+.badge span{font-size:13px;color:var(--mut)}
+.badge.lock{opacity:.38;filter:grayscale(1)}
+.levels{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.levels div{display:flex;justify-content:space-between;background:var(--pan);padding:8px 12px;border-radius:10px;font-size:15px}
+.levels div.me{background:var(--blue);font-weight:800}
+.gsub{display:flex;gap:6px;margin-bottom:10px}
+.gsec{padding-block:18px;border-bottom:2px solid var(--line)}
+.gsec:last-child{border:0}
+ol.src li{margin-bottom:8px}
+sup a{text-decoration:none;font-weight:600}
+svg text{font:13px Rubik,sans-serif;fill:var(--mut)}
+.boss{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:18px;align-items:center;background:var(--pan);border-radius:16px;padding:16px;margin-bottom:16px}
+.boss svg{width:100%;height:auto}
+.prot{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}.pcard{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;background:var(--pan);border-radius:16px;padding:14px}.pimg{background:var(--pan2);border-radius:12px;display:flex;align-items:center;justify-content:center;height:72px}.pimg svg{width:60px;height:60px}.ph{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.pcard .bar{grid-template-columns:7em minmax(0,1fr) 3.6em;margin:6px 0}
+.mss{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:10px}.ms{background:var(--pan);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;border:2px solid transparent}.ms b{font:400 24px Bungee,sans-serif}.ms .mn{font-weight:800;color:var(--mut);font-size:14px}.ms.ok{border-color:var(--blue)}.ms.now{border-color:var(--red)}#r-head .stat{background:var(--pan)}.step.cur{background:var(--pan2)}
+footer{font-size:14px;color:var(--mut)}
+@media(max-width:600px){.meal{display:grid;grid-template-columns:92px minmax(0,1fr)}.meal .art{height:auto;padding:8px}.meal .art svg{width:84px;height:auto}.meal.done .art::after{top:6px;right:auto;left:6px;width:26px;height:26px;font-size:15px;line-height:26px}.hud{grid-template-columns:110px minmax(0,1fr);gap:12px}.ring{grid-template-columns:96px minmax(0,1fr)}.ring svg{width:96px;height:96px}.boss{grid-template-columns:100px minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td.n{text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="in hud">
+<div class="avatar" id="avatar"></div>
+<div>
+<div class="lvl" id="h-lvl">Niveau 1</div>
+<h1 id="h-name">Brindille</h1>
+<div class="xp"><i id="h-xpbar" style="width:0"></i><span id="h-xp">0 / 100 XP</span></div>
+<div class="stats">
+<div class="stat"><svg viewBox="0 0 40 40"><path d="M20 3C24 12 33 15 33 25a13 13 0 0 1-26 0c0-6 4-9 6-14 2 4 3 6 5 7 0-6 1-11 2-15Z" fill="#ff8a3d"/><path d="M20 18c3 5 7 7 7 12a7 7 0 0 1-14 0c0-3 2-5 3-8 1 2 2 3 3 3 0-3 0-5 1-7Z" fill="#ffd35c"/></svg><div><b id="h-streak">0</b><span>jours de série</span></div></div>
+<div class="stat"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="6"/><circle id="h-ringc" cx="20" cy="20" r="16" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 101" transform="rotate(-90 20 20)"/></svg><div><b id="h-today">0 %</b><span>repas du jour</span></div></div>
+<div class="stat"><svg viewBox="0 0 40 40"><path d="M8 32h24l-3-18H11Z" fill="#ffc94a"/><path d="M8 32h24l-1-6H9Z" fill="#e0a52c"/><path d="M14 14a6 6 0 0 1 12 0" fill="none" stroke="#ffc94a" stroke-width="3"/><text x="20" y="27" text-anchor="middle" style="font:800 10px Rubik;fill:#6b4a00">kg</text></svg><div><b id="h-kg">62,0</b><span>kg actuels</span></div></div>
+</div>
+<div class="quest"><div class="row"><span>Quête : 62 → 70 kg</span><span id="h-qtxt">0 %</span></div><div class="xp"><i id="h-qbar" style="width:0"></i></div></div>
+</div>
+</div></header>
+
+<nav class="scroll" id="nav">
+<a href="#jour">Aujourd'hui</a><a href="#programme">6 mois</a><a href="#semaine">Semaine</a><a href="#recettes">Recettes</a><a href="#courses">Courses</a><a href="#proteines">Protéines</a><a href="#boss">Pesée</a><a href="#trophees">Trophées</a><a href="#guide">Guide</a>
+</nav>
+
+<main>
+<section id="s-jour" class="band"><div class="in">
+<div class="top"><h2 style="margin:0">Quêtes du jour</h2>
+<div class="daynav"><button id="d-prev" aria-label="Jour précédent">◀</button><b id="d-label">Aujourd'hui</b><button id="d-next" aria-label="Jour suivant">▶</button></div></div>
+<p class="note" id="d-sub"></p>
+<div class="ring" id="ring"></div>
+<div class="meals" id="meals"></div>
+<div class="side">
+<div class="box"><h3>Potion d'eau : 10 verres (2,5 L)</h3><div class="glasses" id="water"></div><p class="note" style="margin-bottom:0">Touche un verre à chaque 250 ml. Objectif atteint = +10 XP.</p></div>
+<div class="box"><h3>Bonus du jour</h3><div class="bonus" id="bonus"></div></div>
+</div>
+<p class="note">Valide un repas seulement si tu l'as vraiment mangé : le seul que tu peux tricher ici, c'est toi. Série = jours avec au moins 80 % des repas validés.</p>
+</div></section>
+
+<section id="s-programme" class="band"><div class="in">
+<h2>Feuille de route : 62 → 70 kg en 6 mois</h2>
+<p>26 semaines, 3 phases, 6 paliers. Le rythme visé est de ~0,3 kg par semaine : assez vite pour voir les résultats, assez lentement pour que ce soit surtout du muscle. 72 kg en 6 mois, ça voudrait dire ~40 % de gras dans la prise : on vise 70, puis 72–75 sur une 2<sup>e</sup> saison.</p>
+<div class="stats" id="r-head" style="margin-bottom:14px"></div>
+<label style="max-width:260px">Date de début du programme<input id="r-start" type="date"></label>
+<h3>Les 3 phases</h3>
+<div class="steps" id="r-phases"></div>
+<h3>Les 6 paliers</h3>
+<div class="mss" id="r-ms"></div>
+<div class="warn"><b>Les paliers sont des repères, pas des ordres.</b> Si tu es en retard de plus de 1 kg sur 3 semaines, applique le +200 kcal du boss. Si tu es en avance de plus de 1,5 kg et que ton tour de taille grimpe, ralentis (−150 kcal). Le 1<sup>er</sup> mois, la créatine ajoute 1–1,5 kg d'eau : tu seras probablement « en avance » au début, c'est normal.</div>
+<h3>À la fin des 6 mois</h3>
+<p>Bilan : poids, tour de taille, charges. Si le tour de taille a pris plus de ~4 cm, fais 6–8 semaines de légère sèche (−300 kcal) avant la saison 2. Sinon, enchaîne directement : nouveau calcul des besoins, et objectif 72–75 kg.</p>
+</div></section>
+
+<section id="s-semaine" class="band"><div class="in">
+<h2>La semaine, au gramme près</h2>
+<p>Poids <b>crus/secs</b> (riz, pâtes, viande), sauf conserves égouttées. Séances supposées vers 18h. Si tu ne fais qu'un padel, le dimanche devient un jour repos : prends le menu du vendredi.</p>
+<div class="chips" id="days"></div>
+<div class="scroll"><table class="stack" id="tplan"></table></div>
+<h3>Remplacements</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Au lieu de</th><th>Tu peux prendre</th></tr></thead><tbody>
+<tr><td>100 g de riz cru</td><td>100 g de pâtes crues · 450 g de pommes de terre · 130 g de pain · 2 tortillas (125 g)</td></tr>
+<tr><td>100 g de poulet cru</td><td>100 g de dinde · 110 g de jambon blanc · 95 g de thon égoutté · 110 g de bœuf 5 %</td></tr>
+<tr><td>200 g de poêlée</td><td>Haricots verts, courgettes, carottes, poivrons, petits pois, maïs, épinards hachés surgelés (jamais de brocoli ni de chou-fleur)</td></tr>
+<tr><td>Fromage blanc / œufs (exclus)</td><td>Poulet, bœuf, thon, jambon, emmental, lentilles : tes protéines viennent de là. Plus une HiPRO après chaque séance : ~165 g/jour.</td></tr>
+<tr><td>40 g de gâteau</td><td>40 g de bonbons + 10 g d'amandes · 20 g de chocolat noir · 1 barre chocolatée (~45 g)</td></tr>
+</tbody></table></div>
+<div class="warn"><b>Bonbons et gâteaux, la vérité :</b> pour une prise de masse, ils ne sont pas tes ennemis, ils donnent des calories faciles. Le problème, c'est quand ils <i>remplacent</i> un repas. Règle : ~10 % des calories (≈300 kcal/jour), de préférence <b>autour des séances</b> (les bonbons sont des glucides rapides, utiles pendant l'effort). Les gâteaux industriels très gras, c'est le soir et en portion fixe. Et lave-toi les dents.</div>
+</div></section>
+
+<section id="s-recettes" class="band"><div class="in">
+<h2>16 recettes en moins de 20 min</h2>
+<p>Sans œufs, lait, fromage blanc, chèvre, salade, brocoli ni chou-fleur. Macros calculées avec les mêmes valeurs que le plan. Pour une recette du plan, échange-la avec un plat de même calories (± 100 kcal).</p>
+<div class="chips" id="rcats"></div>
+<div class="recipes" id="rec"></div>
+</div></section>
+
+<section id="s-courses" class="band"><div class="in">
+<h2 id="c-title">Le butin de la semaine</h2>
+<div class="loot"><div><b id="c-count">0 / 0</b> <span class="note">articles ramassés</span></div><div class="xp"><i id="c-bar" style="width:0"></i><span id="c-pct">0 %</span></div><button id="c-reset">Tout décocher</button></div>
+<p id="c-sub"></p>
+<div class="shop" id="shop"></div>
+<p class="note">Prix estimés en enseigne discount (type Lidl/Aldi), fin 2026 : vérifie dans ton magasin. Quantités calculées à partir du plan. Les cases cochées restent sur cet appareil.</p>
+</div></section>
+
+<section id="s-proteines" class="band"><div class="in">
+<h2>Arsenal protéiné, sans whey</h2>
+<p>Classés du moins cher au plus cher pour 20 g de protéines. <b>La vérité :</b> une barre de distributeur (~1 €) coûte un peu plus cher par gramme de protéine que le thon ou le poulet (~0,70–1 € les 20 g), et une barre de grande marque (2–3 €) 2 à 3 fois plus. Surtout, c'est un produit transformé et sucré. Elle est dans ton plan parce qu'elle remplace ta part de sucreries les jours de muscu : tu gardes le plaisir et tu gagnes 20 g de protéines. Mais la base, ça reste la vraie nourriture.</p>
+<div class="prot" id="prot"></div>
+<div class="warn"><b>Choisir une barre :</b> au moins 15–20 g de protéines par barre, et moins de 10 g de sucres si possible. Si tu as des ballonnements, cherche une barre sans maltitol. Les marques de distributeur (Lidl, Aldi, Decathlon…) coûtent ~1 € la barre, les grandes marques 2–3 €, pour la même chose. Beaucoup de barres contiennent des protéines de lait : ce n'est pas du lait à boire, le goût ne s'en ressent pas, mais si c'est le lait lui-même qui te dérange, choisis une barre végétale (soja, pois).</div>
+<p class="note">Prix moyens estimés en enseigne discount, fin 2026. Valeurs nutritionnelles typiques, variables selon les marques : lis l'étiquette.</p>
+</div></section>
+
+<section id="s-boss" class="band"><div class="in">
+<div class="boss"><div id="bossart"></div><div><h2 style="margin:0 0 .3em">Boss hebdo : la balance</h2><p style="margin:0">Pèse-toi 3–4 matins par semaine (à jeun, après les toilettes) et entre la <b>moyenne</b>. Chaque pesée = +30 XP, +20 de plus si tu es dans la zone idéale. Une seule pesée ne veut rien dire : ±1 kg d'eau d'un jour à l'autre, c'est normal.</p></div></div>
+<div class="grid2">
+<div class="card">
+<h3 style="margin-top:0">Nouvelle pesée</h3>
+<form id="f" class="form">
+<label>Date<input id="f-d" type="date" required></label>
+<label>Poids moyen (kg)<input id="f-w" type="number" step="0.1" inputmode="decimal" required></label>
+<label>Tour de taille au nombril (cm)<input id="f-t" type="number" step="0.5" inputmode="decimal"></label>
+<label>Force à la salle<select id="f-p"><option value="1">En hausse</option><option value="0" selected>Stable</option><option value="-1">En baisse</option></select></label>
+<label>Énergie / récup<select id="f-e"><option value="2">Bonne</option><option value="1" selected>Moyenne</option><option value="0">Mauvaise</option></select></label>
+<label>&nbsp;<button class="go" type="submit" style="width:100%">Attaquer le boss</button></label>
+</form>
+<p class="note" id="f-st">Chargement de tes données…</p>
+</div>
+<div class="card"><h3 style="margin-top:0">Verdict</h3><div id="verdict"></div></div>
+</div>
+<h3>Courbe de poids</h3>
+<svg id="chart" width="100%" height="240" role="img" aria-label="Courbe de poids hebdomadaire"></svg>
+<div class="scroll"><table class="stack" id="tlog"></table></div>
+<h3>Règles d'ajustement</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Gain sur 2 semaines (moyenne/sem)</th><th>Signification</th><th>Action</th></tr></thead><tbody>
+<tr><td>&lt; 0,1 kg/sem</td><td>Pas assez mangé</td><td><b>+200 kcal/jour</b> (ex : +30 g de riz et +15 g de cacahuète). Vérifie d'abord que tu suis vraiment le plan.</td></tr>
+<tr><td>0,1–0,35 kg/sem</td><td>Zone idéale</td><td><b>Ne change rien.</b></td></tr>
+<tr><td>&gt; 0,35 kg/sem (hors 1er mois de créatine)</td><td>Trop de gras probable</td><td><b>−150 kcal/jour</b> (retire d'abord la part plaisir).</td></tr>
+<tr><td>Tour de taille +1 cm pour moins de +1 kg</td><td>Prise de gras disproportionnée</td><td>−150 kcal et vérifie l'intensité des séances.</td></tr>
+<tr><td>Poids monte, force baisse</td><td>Récup insuffisante</td><td>Sommeil, volume d'entraînement ; les calories ne sont pas le problème.</td></tr>
+</tbody></table></div>
+<p class="note">Les 2–3 premières semaines, la créatine et le glycogène ajoutent 1–1,5 kg d'eau : ne baisse pas les calories pour ça. Tous les +3 kg, recalcule tes besoins dans le Guide.</p>
+</div></section>
+
+<section id="s-trophees" class="band"><div class="in">
+<h2>Trophées</h2>
+<div class="badges" id="badges"></div>
+<h3>Les niveaux</h3>
+<div class="levels" id="levels"></div>
+<h3>Comment gagner de l'XP</h3>
+<div class="steps">
+<div class="step"><b>+10 XP</b>par repas validé</div>
+<div class="step"><b>+10 XP</b>2,5 L d'eau bus</div>
+<div class="step"><b>+5 / +10 XP</b>créatine prise · 8 h de sommeil</div>
+<div class="step" style="--c:var(--red)"><b>+25 XP</b>journée parfaite (tous les repas + eau + sommeil)</div>
+<div class="step" style="--c:var(--red)"><b>+30 à +50 XP</b>pesée hebdo (bonus si zone idéale)</div>
+</div>
+</div></section>
+
+<section id="s-guide" class="band"><div class="in">
+<h2>Guide du joueur</h2>
+<div class="gsub scroll"><a class="btn" href="#besoins">Besoins</a><a class="btn" href="#timing">Timing</a><a class="btn" href="#hydratation">Hydratation</a><a class="btn" href="#supplements">Compléments</a><a class="btn" href="#sources">Sources</a></div>
+<div class="gsec" id="g-besoins">
+<h2>Tu dépenses environ 2 600 kcal : il en faut ~3 050 pour grossir</h2>
+<div class="warn"><b>Point franc :</b> à 62 kg pour 1,85 m, ton IMC est de <b>18,1</b>, sous le seuil de 18,5 (insuffisance pondérale selon l'OMS). Ce n'est pas dramatique, c'est même typique d'un « hardgainer », mais si tu manges vraiment ~3 000 kcal pendant 4 semaines sans prendre un gramme, va voir un médecin (bilan thyroïdien, digestif). Et sois réaliste : passer de 62 à 72 kg proprement, c'est plutôt <b>9 à 15 mois</b>, pas 3.</div>
+<div class="grid2">
+<div class="card">
+<h3 style="margin-top:0">Calculateur (modifiable)</h3>
+<div class="form">
+<label>Poids (kg)<input id="c-w" type="number" value="62" step="0.1" inputmode="decimal"></label>
+<label>Taille (cm)<input id="c-h" type="number" value="185"></label>
+<label>Âge<input id="c-a" type="number" value="22"></label>
+<label>Activité<select id="c-f"><option value="1.45">1 padel/sem, job assis</option><option value="1.55" selected>3 muscu + 1–2 padel (standard)</option><option value="1.65">Idem + job debout / beaucoup de marche</option></select></label>
+<label>Surplus<select id="c-s"><option value="300">+300 kcal (prise lente)</option><option value="450" selected>+450 kcal (recommandé pour toi)</option><option value="600">+600 kcal (si stagnation)</option></select></label>
+</div>
+<div id="calc"></div>
+</div>
+<div class="card">
+<h3 style="margin-top:0">Répartition des macros</h3>
+<div id="macros"></div>
+<p class="note">Formule de Mifflin-St Jeor, la plus précise en population générale<sup><a href="#sources">[9]</a></sup>. Facteur d'activité 1,55 = 3 séances de muscu (~1h15) + 1–2 padel (~1h30, intensité modérée à élevée). <b>Ce calcul a une marge d'erreur de ±10 %</b> : c'est la balance qui tranchera (onglet Suivi).</p>
+</div>
+</div>
+<h3>Pourquoi ces chiffres</h3>
+<div class="steps">
+<div class="step"><b>Protéines 2,0–2,5 g/kg</b>Le bénéfice sur la masse musculaire plafonne vers 1,6 g/kg (IC haut 2,2)<sup><a href="#sources">[7]</a></sup>. Le plan tourne à ~165 g (HiPRO compris), sans whey : c'est au-dessus du nécessaire, sans risque chez un sujet en bonne santé, et ça vient d'aliments simples.</div>
+<div class="step" style="--c:var(--red)"><b>Glucides 6–7 g/kg</b>Le carburant de la muscu et du padel ; plage ISSN/ACSM pour 1–2 h d'entraînement/jour<sup><a href="#sources">[1]</a></sup>. ~420 g/jour.</div>
+<div class="step" style="--c:var(--rep)"><b>Lipides 20–30 %</b>~75–85 g/jour, surtout huile d'olive, cacahuète, amandes. En dessous de 20 % la testostérone peut baisser.</div>
+<div class="step"><b>Surplus +350 à +500</b>Pour un intermédiaire : viser 0,25–0,5 % du poids/semaine<sup><a href="#sources">[8]</a></sup>, soit 0,15–0,3 kg. Plus vite = surtout du gras<sup><a href="#sources">[13]</a></sup>.</div>
+</div>
+</div>
+<div class="gsec" id="g-timing">
+<h2>Le timing compte moins que le total, mais il aide</h2>
+<p>Ordre d'importance : 1) calories totales, 2) protéines totales, 3) répartition sur 4–5 repas, 4) le timing fin. La « fenêtre anabolique de 30 min » est un mythe : l'effet du timing disparaît quand l'apport total en protéines est égal<sup><a href="#sources">[12]</a></sup>. Une fenêtre de ±2 h autour de la séance suffit<sup><a href="#sources">[2]</a></sup>.</p>
+<div class="steps">
+<div class="step"><b>J-0 · 3h avant</b>Vrai repas : glucides + protéines (déjeuner).</div>
+<div class="step"><b>60–90 min avant</b>40–70 g de glucides digestes + ~10 g de protéines, peu de gras/fibres. Ex : tartines miel + banane + jambon.</div>
+<div class="step" style="--c:var(--red)"><b>Pendant</b>Eau. Muscu &gt; 60 min ou padel &gt; 75 min : 20–30 g de glucides (30–40 g de bonbons).</div>
+<div class="step"><b>0–2h après</b>25–40 g de protéines (0,4 g/kg)<sup><a href="#sources">[11]</a></sup> + glucides : c'est ton dîner, placé juste après la séance. Pas besoin de shake.</div>
+<div class="step" style="--c:var(--rep)"><b>Avant de dormir</b>Des protéines au coucher améliorent la synthèse nocturne (études avec 30–40 g de caséine)<sup><a href="#sources">[10]</a></sup>. Sans lait, ta tartine jambon-emmental en donne ~17 g : un plus, pas une obligation.</div>
+</div>
+<h3>Répartition des protéines sur la journée (jour muscu)</h3>
+<div id="pdist"></div>
+<h3>Charge glucidique ?</h3>
+<p><b>Non pertinente pour toi.</b> Elle sert aux efforts continus de plus de 90 minutes (marathon, cyclisme)<sup><a href="#sources">[1]</a></sup>. Muscu et padel n'épuisent pas tes réserves de glycogène si tu manges 6–7 g/kg de glucides par jour, ce qui est le cas ici.</p>
+<h3>Protocole de récupération</h3>
+<p>Dîner complet dans l'heure qui suit la séance, <b>7–9 h de sommeil</b> (non négociable : c'est là que le muscle se construit), réhydratation selon la pesée (voir Hydratation). Si padel le lendemain d'une séance jambes : garde les glucides du dîner élevés.</p>
+</div>
+<div class="gsec" id="g-hydratation">
+<h2>Environ 2,5 L par jour, plus ce que tu transpires</h2>
+<div class="grid2">
+<div class="card"><div class="big">2,2–2,5 L</div><p>Base quotidienne (≈35–40 ml/kg), jus et soupes compris. Repère simple : urines jaune pâle.</p></div>
+<div class="card"><div class="big r">+0,5–0,8 L/h</div><p>Pendant l'effort. Padel en salle chaude ou en été : vise le haut de la fourchette.</p></div>
+</div>
+<h3>Protocole effort (ACSM)<sup><a href="#sources">[6]</a></sup></h3>
+<div class="steps">
+<div class="step"><b>2–4h avant</b>5–7 ml/kg, soit 300–450 ml.</div>
+<div class="step"><b>Pendant</b>150–250 ml toutes les 15–20 min. Objectif : ne pas perdre plus de 2 % du poids (1,2 kg).</div>
+<div class="step"><b>Après</b>Pèse-toi avant/après : boire 1,25–1,5 L par kg perdu, sur 2–4 h.</div>
+</div>
+<h3>Électrolytes</h3>
+<p>Muscu d'une heure : <b>de l'eau suffit</b>, ton repas apporte le sel. Padel &gt; 75 min, chaleur ou t-shirt trempé : ajoute du sodium, 0,5–0,7 g par litre<sup><a href="#sources">[6]</a></sup>.</p>
+<div class="card"><b>Boisson d'effort maison (≈0,30 €)</b><p style="margin-bottom:0">500 ml d'eau + 200 ml de jus d'orange ou de raisin + 1 pincée de sel (~1 g, soit ~0,4 g de sodium) + 1 c. à café de miel. ≈ 30 g de glucides, ~6 %, parfait pour un long match. Les boissons du commerce (2–3 € la bouteille) ne font pas mieux.</p></div>
+</div>
+<div class="gsec" id="g-supplements">
+<h2>Un seul complément vaut vraiment ton argent : la créatine</h2>
+<p>Le reste est optionnel. Pas besoin de BCAA, glutamine, « gainers » du commerce (du sucre cher), boosters de testostérone ou brûleurs de graisse : preuves faibles ou nulles.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Complément</th><th>Preuve</th><th>Dose</th><th>Timing</th><th>Pour toi</th><th>Précautions</th></tr></thead><tbody>
+<tr><td><b>Créatine monohydrate</b><sup><a href="#sources">[3]</a></sup></td><td>Très forte</td><td>3–5 g/jour (pas de phase de charge nécessaire)</td><td>N'importe quand, chaque jour, repos compris</td><td><b>Oui.</b> +force, +masse maigre. ~20 €/500 g = 100 jours</td><td>+1–2 kg d'eau intramusculaire le 1er mois (normal). Avis médical si maladie rénale. Monohydrate « Creapure » = la forme de référence.</td></tr>
+<tr><td><b>Whey</b><sup><a href="#sources">[4]</a></sup></td><td>Forte (c'est un aliment)</td><td>25–30 g, 1×/jour</td><td>Après l'entraînement ou en collation</td><td><b>Pas nécessaire pour toi.</b> Tu n'aimes pas les shakes, et le plan atteint ~165 g de protéines sans. Option si tu stagnes : 25 g mélangés dans le porridge (goût vanille ou choco).</td><td>Ce n'est qu'un aliment en poudre, aucun effet magique.</td></tr>
+<tr><td><b>Caféine</b><sup><a href="#sources">[5]</a></sup></td><td>Forte</td><td>3–6 mg/kg, soit 190–370 mg ; commencer à 100–150 mg</td><td>30–60 min avant</td><td><b>Bof.</b> Tu t'entraînes vers 18h : une dose à 17h dégrade ton sommeil, donc ta récup. Un café le midi suffit.</td><td>Éviter si anxiété, troubles du rythme cardiaque, hypertension. Jamais plus de 400 mg/jour.</td></tr>
+<tr><td><b>Bêta-alanine</b><sup><a href="#sources">[14]</a></sup></td><td>Forte pour efforts de 1–4 min</td><td>3,2–6,4 g/jour, fractionnés</td><td>Avec les repas, 4+ semaines</td><td><b>Non prioritaire.</b> Effet faible sur l'hypertrophie, un peu utile pour l'enchaînement des points au padel. Pas dans ton budget pour l'instant.</td><td>Picotements (paresthésie) inoffensifs ; fractionner les doses.</td></tr>
+<tr><td><b>Vitamine D</b></td><td>Utile seulement si carence</td><td>Selon prescription</td><td>Hiver</td><td>Seulement après une prise de sang (carence fréquente en hiver en France)</td><td>Ne pas surdoser sans avis médical.</td></tr>
+</tbody></table></div>
+<div class="warn">Achète des marques avec un label anti-dopage (type « Informed Sport ») : les compléments peuvent être contaminés. Tout complément = avis médical si tu as une pathologie ou un traitement.</div>
+</div>
+<div class="gsec" id="g-sources">
+<h2>Sources scientifiques</h2>
+<ol class="src">
+<li>Thomas DT, Erdman KA, Burke LM. <i>Nutrition and Athletic Performance</i>, position commune ACSM / Academy of Nutrition and Dietetics / Dietitians of Canada. Med Sci Sports Exerc. 2016;48(3):543-68. <a href="https://doi.org/10.1249/MSS.0000000000000852">doi</a></li>
+<li>Kerksick CM et al. <i>ISSN position stand: nutrient timing</i>. J Int Soc Sports Nutr. 2017;14:33. <a href="https://doi.org/10.1186/s12970-017-0189-4">doi</a></li>
+<li>Kreider RB et al. <i>ISSN position stand: safety and efficacy of creatine supplementation</i>. JISSN. 2017;14:18. <a href="https://doi.org/10.1186/s12970-017-0173-z">doi</a></li>
+<li>Jäger R et al. <i>ISSN position stand: protein and exercise</i>. JISSN. 2017;14:20. <a href="https://doi.org/10.1186/s12970-017-0177-8">doi</a></li>
+<li>Guest NS et al. <i>ISSN position stand: caffeine and exercise performance</i>. JISSN. 2021;18:1. <a href="https://doi.org/10.1186/s12970-020-00383-4">doi</a></li>
+<li>Sawka MN et al. <i>ACSM position stand: exercise and fluid replacement</i>. Med Sci Sports Exerc. 2007;39(2):377-90. <a href="https://doi.org/10.1249/mss.0b013e31802ca597">doi</a></li>
+<li>Morton RW et al. Méta-analyse : supplémentation protéique et gains de masse/force. Br J Sports Med. 2018;52:376-84. <a href="https://doi.org/10.1136/bjsports-2017-097608">doi</a></li>
+<li>Iraki J et al. <i>Nutrition recommendations for bodybuilders in the off-season</i>. Sports. 2019;7(7):154. <a href="https://doi.org/10.3390/sports7070154">doi</a></li>
+<li>Mifflin MD et al. <i>A new predictive equation for resting energy expenditure</i>. Am J Clin Nutr. 1990;51(2):241-7. <a href="https://doi.org/10.1093/ajcn/51.2.241">doi</a></li>
+<li>Res PT et al. <i>Protein ingestion before sleep improves postexercise overnight recovery</i>. Med Sci Sports Exerc. 2012;44(8):1560-9. <a href="https://doi.org/10.1249/MSS.0b013e31824cc363">doi</a></li>
+<li>Schoenfeld BJ, Aragon AA. <i>How much protein can the body use in a single meal?</i> JISSN. 2018;15:10. <a href="https://doi.org/10.1186/s12970-018-0215-1">doi</a></li>
+<li>Schoenfeld BJ, Aragon AA, Krieger JW. <i>The effect of protein timing on muscle strength and hypertrophy: a meta-analysis</i>. JISSN. 2013;10:53. <a href="https://doi.org/10.1186/1550-2783-10-53">doi</a></li>
+<li>Slater GJ et al. <i>Is an energy surplus required to maximize skeletal muscle hypertrophy?</i> Front Nutr. 2019;6:131. <a href="https://doi.org/10.3389/fnut.2019.00131">doi</a></li>
+<li>Trexler ET et al. <i>ISSN position stand: beta-alanine</i>. JISSN. 2015;12:30. <a href="https://doi.org/10.1186/s12970-015-0090-y">doi</a></li>
+</ol>
+<div class="warn"><b>Avertissements médicaux.</b> Ce programme est un plan d'éducation nutritionnelle pour un adulte en bonne santé, pas un avis médical. Consulte un médecin ou un diététicien-nutritionniste si : tu as une maladie rénale, hépatique, cardiaque ou digestive ; tu prends un traitement ; tu ne prends aucun poids en 4 semaines malgré le plan ; tu ressens fatigue anormale, palpitations, troubles digestifs persistants ; ou si ta relation à la nourriture devient une source d'angoisse. Valeurs nutritionnelles indicatives (tables type Ciqual), variables selon les marques.</div>
+</div>
+</div></section>
+</main>
+<div class="pop" id="pop" aria-live="polite"></div>
+<footer class="band"><div class="in">Plan établi pour : homme, 22 ans, 62 kg, 185 cm, niveau intermédiaire. Recalcule tout dès +3 kg.</div></footer>
+<script src="data.js"></script>
+<script src="art.js"></script>
+<script src="app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script>if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>
