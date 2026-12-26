@@ -89,6 +89,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .pop{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font:400 34px Bungee,sans-serif;color:#fff;background:var(--red);padding:10px 22px;border-radius:16px;pointer-events:none;z-index:20;opacity:0}
 @media(prefers-reduced-motion:no-preference){.pop.show{animation:pop 1s ease-out}@keyframes pop{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%)}}.xp i{transition:width .4s}}
 @media(prefers-reduced-motion:reduce){.pop.show{opacity:1}}
+.mweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:6px 0 16px}
+.mw{background:var(--pan);border-radius:12px;padding:8px 4px;text-align:center;font-size:13px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.mw.td{outline:3px solid var(--red)}.mw .tag{font-size:11px;padding:2px 6px}
+.exo{background:var(--pan);border-radius:16px;padding:14px 16px;margin:0 0 14px}
+.exo .eh{display:flex;gap:12px;align-items:center}.exo .eq{flex:none;width:64px;height:40px;background:var(--pan2);border-radius:10px;padding:4px}
+.exo .eq svg{width:100%;height:100%}
+.sets{display:grid;gap:8px}
+.set{display:grid;grid-template-columns:30px 1fr auto 1fr;gap:8px;align-items:center}
+.set span{font-weight:800;color:var(--mut)}.set em{font-style:normal;color:var(--mut);font-size:14px}
+.set input{margin:0;text-align:center}
+.mphase{background:var(--pan);border-radius:16px;padding:16px;margin:0 0 14px;border-left:6px solid var(--blue)}
+#m-chart{width:100%;height:200px;display:block;background:var(--pan);border-radius:16px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--c)}
 table{border-collapse:collapse;width:100%;font-size:15px}
@@ -171,7 +183,7 @@ footer{font-size:14px;color:var(--mut)}
 </div></header>
 
 <nav class="scroll" id="nav">
-<a href="#jour">Aujourd'hui</a><a href="#programme">6 mois</a><a href="#semaine">Semaine</a><a href="#recettes">Recettes</a><a href="#courses">Courses</a><a href="#proteines">Protéines</a><a href="#boss">Pesée</a><a href="#trophees">Trophées</a><a href="#guide">Guide</a>
+<a href="#jour">Aujourd'hui</a><a href="#muscu">Muscu</a><a href="#programme">6 mois</a><a href="#semaine">Semaine</a><a href="#recettes">Recettes</a><a href="#courses">Courses</a><a href="#proteines">Protéines</a><a href="#boss">Pesée</a><a href="#trophees">Trophées</a><a href="#guide">Guide</a>
 </nav>
 
 <main>
@@ -183,9 +195,42 @@ footer{font-size:14px;color:var(--mut)}
 <div class="meals" id="meals"></div>
 <div class="side">
 <div class="box"><h3>Potion d'eau : 10 verres (2,5 L)</h3><div class="glasses" id="water"></div><p class="note" style="margin-bottom:0">Touche un verre à chaque 250 ml. Objectif atteint = +10 XP.</p></div>
+<div class="box" id="todaytrain"></div>
 <div class="box"><h3>Bonus du jour</h3><div class="bonus" id="bonus"></div></div>
 </div>
 <p class="note">Valide un repas seulement si tu l'as vraiment mangé : le seul que tu peux tricher ici, c'est toi. Série = jours avec au moins 80 % des repas validés.</p>
+</div></section>
+
+<section id="s-muscu" class="band"><div class="in">
+<h2>Programme muscu : Push · Pull · Legs</h2>
+<p>3 séances par semaine, <b>5 exercices par séance</b>, toujours les mêmes pendant 6 mois. Pas de variété inutile : on garde les exercices et <b>on augmente les charges</b>. C'est ça qui fait grossir le muscle.</p>
+<div class="mweek" id="m-week"></div>
+<div class="mphase" id="m-phase"></div>
+<div class="chips" id="m-chips"></div>
+<div class="top"><div><h3 style="margin:0" id="m-title"></h3><p class="note" style="margin:.2em 0 0" id="m-sub"></p></div>
+<label style="max-width:180px">Date de la séance<input type="date" id="m-date"></label></div>
+<div id="m-sess" style="margin-top:14px"></div>
+<button class="btn go" id="m-save" style="width:100%;font-size:18px;min-height:54px"></button>
+<p class="note" id="m-st" role="status"></p>
+<p class="note" id="m-count"></p>
+
+<h3>Ta progression</h3>
+<label style="max-width:360px">Exercice<select id="m-ex"></select></label>
+<p id="m-pinfo"></p>
+<svg id="m-chart" role="img" aria-label="Évolution de la force estimée"></svg>
+<div class="scroll" style="margin-top:14px"><table class="stack" id="m-rec"></table></div>
+<p class="note">1RM estimé = charge que tu pourrais soulever 1 fois, calculée à partir de tes séries (formule d'Epley, fiable surtout jusqu'à ~10 reps). Pour les tractions et les dips, il compte ton poids du corps + le lest. Ne teste jamais ton vrai 1RM : ce chiffre suffit pour suivre tes progrès.</p>
+
+<h3>Les règles du jeu</h3>
+<div class="side" style="margin-top:0">
+<div class="box"><h3>Double progression</h3><p style="margin:0">Chaque exercice a une fourchette (ex : 5–8 reps). Garde la même charge jusqu'à faire <b>le haut de la fourchette sur toutes les séries</b>, puis monte la charge (+2,5 kg au couché, +5 kg au squat, +1 à 2 kg par haltère). L'appli te dit quoi faire à chaque série.</p></div>
+<div class="box"><h3>Intensité</h3><p style="margin:0">« RIR » = reps en réserve : combien tu aurais encore pu en faire. RIR 2 = tu t'arrêtes 2 reps avant l'échec. L'intensité monte au fil des 3 phases. Les gros exercices (squat, couché, soulevé roumain) ne vont <b>jamais</b> à l'échec complet : c'est là qu'on se blesse.</p></div>
+<div class="box"><h3>Échauffement et repos</h3><p style="margin:0">5 min de cardio léger, puis 2–3 séries de montée en charge sur le 1er exercice (barre à vide, 50 %, 75 %). Repos indiqués sous chaque exercice : les respecter, c'est garder ta force pour la série suivante.</p></div>
+<div class="box"><h3>Décharge (semaines 8, 16, 24)</h3><p style="margin:0">Mêmes exercices, mêmes charges, ~40 % de séries en moins. Ce n'est pas une semaine perdue : la fatigue retombe et tu repars plus fort.</p></div>
+</div>
+<div class="warn"><b>Honnêtement :</b> avec 3 séances, le PPL fait travailler chaque muscle <b>1 fois par semaine</b>. Les études montrent un léger avantage à 2 fois par semaine pour la prise de muscle [Schoenfeld 2016]. Je compense avec 10 séries ou plus par muscle et par semaine [Schoenfeld 2017], ce qui reste efficace. Si un jour tu peux faire une 4e séance, c'est ce qui t'apportera le plus.</div>
+<div class="warn"><b>Sécurité :</b> douleur articulaire vive (pas la brûlure musculaire) = tu arrêtes l'exercice. Au squat et au couché lourds, demande à quelqu'un de te parer ou utilise les barres de sécurité du rack. Si tu n'as jamais appris le squat ou le soulevé roumain avec quelqu'un, fais-toi corriger par un coach de ta salle les premières semaines.</div>
+<p class="note">Sources : ACSM, <i>Progression models in resistance training for healthy adults</i>, Med Sci Sports Exerc 2009 · Schoenfeld et al., dose-réponse du volume, J Sports Sci 2017 · Schoenfeld et al., fréquence d'entraînement, Sports Med 2016 · Refalo et al., proximité de l'échec et hypertrophie, Sports Med 2023.</p>
 </div></section>
 
 <section id="s-programme" class="band"><div class="in">
@@ -280,6 +325,8 @@ footer{font-size:14px;color:var(--mut)}
 <h3>Comment gagner de l'XP</h3>
 <div class="steps">
 <div class="step"><b>+10 XP</b>par repas validé</div>
+<div class="step"><b>+40 XP</b>par séance de muscu</div>
+<div class="step"><b>+15 XP</b>par record perso battu</div>
 <div class="step"><b>+10 XP</b>2,5 L d'eau bus</div>
 <div class="step"><b>+5 / +10 XP</b>créatine prise · 8 h de sommeil</div>
 <div class="step" style="--c:var(--red)"><b>+25 XP</b>journée parfaite (tous les repas + eau + sommeil)</div>

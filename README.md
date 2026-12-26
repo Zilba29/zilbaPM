@@ -1,6 +1,6 @@
 # Masse : plan prise de masse
 
-Appli web (installable sur iPhone) de nutrition pour une prise de masse sur 6 mois : quêtes repas du jour avec XP et niveaux, feuille de route 62 → 70 kg, plan 7 jours, 16 recettes, liste de courses, comparatif de produits protéinés, pesée hebdomadaire et guide nutrition.
+Appli web (installable sur iPhone) de nutrition pour une prise de masse sur 6 mois : quêtes repas du jour avec XP et niveaux, programme muscu Push · Pull · Legs avec suivi des charges et records, feuille de route 62 → 70 kg, plan 7 jours, 16 recettes, liste de courses, comparatif de produits protéinés, pesée hebdomadaire et guide nutrition.
 
 ## Installer sur iPhone
 
